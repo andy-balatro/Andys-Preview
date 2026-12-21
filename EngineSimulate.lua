@@ -63,6 +63,7 @@ if not FN.SIM.run then
       FN.SIM.simulate_joker_global_effects()
       FN.SIM.simulate_consumable_effects()
       FN.SIM.simulate_deck_effects()
+      FN.SIM.simulate_end_of_round()
    end
 
    function FN.SIM.reset_running()
@@ -343,6 +344,64 @@ if not FN.SIM.run then
       else
          -- Other decks do not impact scoring; refer to Back:trigger_effect(..)
       end
+   end
+
+   --
+   -- END OF ROUND:
+   --
+
+   -- Mirrors the held card effects in end_round(): money from held Gold Cards.
+   -- The round only ends if the hand wins it, so the money only counts where the score is enough to win.
+   function FN.SIM.simulate_end_of_round()
+      local dollars = FN.SIM.get_end_of_round_held_dollars()
+      if dollars <= 0 then return end
+
+      for _, data in ipairs({FN.SIM.running.min, FN.SIM.running.exact, FN.SIM.running.max}) do
+         if FN.SIM.wins_round(math.floor(data.chips * data.mult)) then
+            data.dollars = data.dollars + dollars
+         end
+      end
+   end
+
+   function FN.SIM.wins_round(score)
+      local blind = G.GAME.blind
+      return (blind and blind.chips and G.GAME.chips + score >= blind.chips) and true or false
+   end
+
+   function FN.SIM.get_end_of_round_held_dollars()
+      local joker_reps = FN.SIM.get_end_of_round_held_joker_reps()
+      local dollars = 0
+      for _, card in ipairs(FN.SIM.env.held_cards) do
+         -- See Card:get_end_of_round_effect(); a debuffed card has no effect, so nothing retriggers it either:
+         local h_dollars = card.ability.h_dollars or 0
+         if not card.debuff and h_dollars > 0 then
+            local triggers = 1 + joker_reps
+            if card.seal == "Red" then triggers = triggers + 1 end
+            dollars = dollars + h_dollars * triggers
+         end
+      end
+      return dollars
+   end
+
+   -- How often Mime, and Blueprint or Brainstorm copying it, retrigger a held card at the end of the round.
+   -- Jokers can still be moved while the winning hand is scoring, after its score is already decided.
+   -- So whatever their order now, every Blueprint and Brainstorm can be made to copy a Mime by the end of
+   -- the round, eg. as [Blueprint, Blueprint, Mime, Brainstorm]. The preview assumes the player does this.
+   function FN.SIM.get_end_of_round_held_joker_reps()
+      local mime_reps, mime_extra, num_copiers = 0, 0, 0
+      for _, joker in ipairs(FN.SIM.env.jokers) do
+         if not joker.debuff then
+            if joker.id == "mime" then
+               local extra = joker.ability.extra or 1
+               mime_reps = mime_reps + extra
+               mime_extra = math.max(mime_extra, extra)
+            elseif joker.id == "blueprint" or joker.id == "brainstorm" then
+               num_copiers = num_copiers + 1
+            end
+         end
+      end
+      if mime_reps == 0 then return 0 end
+      return mime_reps + num_copiers * mime_extra
    end
 
    function FN.SIM.simulate_blind_debuffs()

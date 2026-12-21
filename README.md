@@ -12,6 +12,7 @@ The original had its money preview disabled in the code. This fork brings it bac
 
 - The money a hand will earn shows on its own line under the score preview.
 - It shows a single value like `+$3`, or a `min - max` range when the result depends on chance.
+- When the hand scores enough to win the round, it includes the money from Gold Cards held in hand at the end of the round. Red Seals and Mime retrigger them. Blueprint and Brainstorm count as copying Mime whatever their current order, since jokers can still be moved while the winning hand is scoring.
 - Gains are coloured gold, losses red, and no change grey.
 - The HUD stays the same height. The room comes from trimming empty space around the hand name.
 - It can be turned off in the mod's settings.
