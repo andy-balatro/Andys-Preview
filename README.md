@@ -64,7 +64,7 @@ The original used what face-down cards really were. With Baron, for example, you
 - Releases are automated with a release script and a GitHub Actions workflow.
 ## Install
 
-1. Install [Steamodded](https://github.com/Steamodded/smods) and [Lovely](https://github.com/ethangreen-dev/lovely-injector).
+1. Install [Lovely](https://github.com/ethangreen-dev/lovely-injector). Steamodded is not needed.
 2. Download `Andys-Preview.zip` from the [latest release](../../releases/latest).
 3. Extract it into your Balatro `Mods` folder.
 4. Remove the original Fantoms Preview if you have it. Both mods share the same mod id and cannot run together.
